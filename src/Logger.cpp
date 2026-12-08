@@ -6,7 +6,7 @@
 #include <fstream>
 #include <string>
 
-namespace AimScale {
+namespace ADSFix {
 namespace {
 std::atomic_bool debugEnabled{false};
 }
@@ -44,7 +44,7 @@ void Logger::Log(std::string_view message, LogLevel level) {
 
   const std::string entry = std::format(
       "[{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03}] "
-      "[DI2AimScale] [{}] {}\n",
+      "[DI2ADSFix] [{}] {}\n",
       time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute,
       time.wSecond, time.wMilliseconds, GetLevelName(level), message);
 
@@ -88,4 +88,4 @@ const char *Logger::GetLevelName(LogLevel level) {
     return "UNKNOWN";
   }
 }
-} // namespace AimScale
+} // namespace ADSFix

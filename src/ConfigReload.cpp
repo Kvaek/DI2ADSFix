@@ -4,7 +4,7 @@
 
 #include <format>
 
-namespace AimScale {
+namespace ADSFix {
 void ConfigReload::Start(const Config &settings) {
   std::error_code iniError;
   const auto iniWrite =
@@ -58,4 +58,4 @@ bool ConfigReload::Poll(Config &settings) {
   }
   return aimChanged;
 }
-} // namespace AimScale
+} // namespace ADSFix

@@ -2,7 +2,7 @@
 
 #include "SDK/CoreUObject_classes.hpp"
 
-namespace AimScale {
+namespace ADSFix {
 inline bool IsLive(const SDK::UObject *object) {
   constexpr auto destroyed =
       static_cast<unsigned>(SDK::EObjectFlags::BeginDestroyed) |
@@ -28,4 +28,4 @@ inline SDK::UFunction *Resolve(const char *type, const char *name) {
   return objectClass ? objectClass->GetFunction(type, name) : nullptr;
 }
 
-} // namespace AimScale
+} // namespace ADSFix

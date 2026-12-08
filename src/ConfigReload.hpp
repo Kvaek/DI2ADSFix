@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <optional>
 
-namespace AimScale {
+namespace ADSFix {
 struct Config;
 
 class ConfigReload {
@@ -17,4 +17,4 @@ private:
   std::optional<std::filesystem::file_time_type> lastIniWrite;
   std::optional<std::filesystem::file_time_type> pendingIniWrite;
 };
-} // namespace AimScale
+} // namespace ADSFix

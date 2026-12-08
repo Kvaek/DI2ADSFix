@@ -14,7 +14,7 @@
 #include <format>
 #include <optional>
 
-namespace AimScale {
+namespace ADSFix {
 namespace {
 using Clock = std::chrono::steady_clock;
 using State = SDK::EAimDownSightsHandlerState;
@@ -100,13 +100,16 @@ float &MouseTurnScale(SDK::ADIPlayerCharacter &player) {
                                     mouseTurnScaleOffset);
 }
 
-void Restore() {
+void Restore(bool finishCamera = false) {
   if (!active)
     return;
   auto *player = active->player.Get();
   const float original = active->original;
   const bool ownsScale = player && MouseTurnScale(*player) == active->applied;
-  AdsCamera::Restore();
+  if (finishCamera)
+    AdsCamera::FinishZoom();
+  else
+    AdsCamera::Restore();
   active.reset();
   if (ownsScale) {
     MouseTurnScale(*player) = original;
@@ -149,9 +152,11 @@ bool ResolveMouseTurnScale() {
   auto *character = SDK::ADIPlayerCharacter::StaticClass();
   if (!character)
     return false;
-  constexpr auto floatProperty = static_cast<std::uint64_t>(SDK::EClassCastFlags::FloatProperty);
+  constexpr auto floatProperty =
+      static_cast<std::uint64_t>(SDK::EClassCastFlags::FloatProperty);
   for (auto *field = character->ChildProperties; field; field = field->Next) {
-    if (!field->ClassPrivate || !(field->ClassPrivate->CastFlags & floatProperty) ||
+    if (!field->ClassPrivate ||
+        !(field->ClassPrivate->CastFlags & floatProperty) ||
         field->Name.ToString() != "MouseTurnScale")
       continue;
     const auto *property = static_cast<const SDK::FProperty *>(field);
@@ -231,7 +236,7 @@ void UpdateADS(const ADSParameters *event,
   if (trackedEvent &&
       (event->NewState == State::Inactive ||
        (event->NewState == State::ZoomingOut && !settings.smoothADS))) {
-    Restore();
+    Restore(settings.smoothADS);
     return;
   }
   if (!active && (!localEvent || (event->NewState != State::ZoomingIn &&
@@ -299,7 +304,8 @@ void UpdateADS(const ADSParameters *event,
   const float eased = progress * progress * (3.0f - 2.0f * progress);
   active->fovWeight = std::lerp(active->rampStartFovWeight,
                                 active->zoomingOut ? 0.0f : 1.0f, eased);
-  AdsCamera::Update(*player, settings.adsFov, active->fovWeight);
+  AdsCamera::Update(*player, settings.adsFov, active->fovWeight,
+                    settings.smoothADS);
   const float scaled = std::lerp(active->rampStartScale, target, eased);
   if (scaled != current)
     MouseTurnScale(*player) = scaled;
@@ -335,4 +341,4 @@ void OnActorEndPlay(const SDK::UObject *actor) {
   if (active && actor == active->player.address)
     Restore();
 }
-} // namespace AimScale
+} // namespace ADSFix

@@ -1,11 +1,11 @@
-# DI2AimScale
+# DI2ADSFix
 
 This mod aims to fix the ADS sensitivity option within Dead Island 2.
 Sensitivity and optional scoped FOV are supported.
 
 ## Install
 
-Put `DI2AimScale.asi` in `C:\path\to\game\DeadIsland\Binaries\Win64`. Keep `DI2AimScale.ini` beside it or let the mod create one on first launch. The log goes in the same folder.
+Put `DI2ADSFix.asi` in `C:\path\to\game\DeadIsland\Binaries\Win64`. Keep `DI2ADSFix.ini` beside it or let the mod create one on first launch. The log goes in the same folder.
 
 In **Controls**, use **ADS MULTIPLIER [MOD]**. `1.0` keeps your normal mouse sensitivity and `0.5` halves it while aiming. The **Field of View** tooltip in Display shows an estimate of your horizontal hipfire FOV at the current window size.
 
@@ -30,7 +30,7 @@ cmake --preset x64-release -DSDK_ROOT="C:/path/to/SDK/4.25.0-1243375+++depot+dev
 cmake --build --preset release
 ```
 
-The build produces `build/x64-release/DI2AimScale.asi`. Use the `x64-debug` configure preset and the `debug` build preset for a debug build. For a local MinHook checkout, pass `-DFETCHCONTENT_SOURCE_DIR_MINHOOK="C:/path/to/minhook"`.
+The build produces `build/x64-release/DI2ADSFix.asi`. Use the `x64-debug` configure preset and the `debug` build preset for a debug build. For a local MinHook checkout, pass `-DFETCHCONTENT_SOURCE_DIR_MINHOOK="C:/path/to/minhook"`.
 
 Supply a Dumper-7 SDK to build from source. CMake picks up a single SDK in an adjacent `_SDK` folder automatically. If you have several dumps, specify `SDK_ROOT`.
 

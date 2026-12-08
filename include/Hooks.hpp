@@ -2,6 +2,6 @@
 
 #include "Config.hpp"
 
-namespace AimScale {
+namespace ADSFix {
 bool InstallHooks(Config config);
 }

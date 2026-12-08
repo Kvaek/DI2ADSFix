@@ -15,7 +15,7 @@
 #include <numbers>
 #include <optional>
 
-namespace AimScale::Menu {
+namespace ADSFix::Menu {
 namespace {
 SDK::UFunction *sliderChanged = nullptr;
 SDK::UFunction *menuEntered = nullptr;
@@ -239,10 +239,10 @@ void UpdateMenuText(bool screenEntered, const Config &settings) {
       SDK::FString(L"ADS MULTIPLIER [MOD]"));
   const auto description = SDK::UKismetTextLibrary::Conv_StringToText(
       SDK::FString(settings.smoothADS
-                       ? L"DI2AimScale adjusts mouse sensitivity while aiming. "
+                       ? L"DI2ADSFix adjusts mouse sensitivity while aiming. "
                          L"1.0 matches hipfire, 0.5 halves it. Sensitivity "
                          L"eases in and out with the weapon's zoom."
-                       : L"DI2AimScale adjusts mouse sensitivity while aiming. "
+                       : L"DI2ADSFix adjusts mouse sensitivity while aiming. "
                          L"1.0 matches hipfire, 0.5 halves it. Sensitivity "
                          L"changes immediately when you aim or release."));
   if (!label.TextData || !description.TextData)
@@ -354,4 +354,4 @@ void AfterEvent(SDK::UObject *object, SDK::UFunction *function,
     UpdateFovTooltip(*slider, *displayed, true);
   }
 }
-} // namespace AimScale::Menu
+} // namespace ADSFix::Menu

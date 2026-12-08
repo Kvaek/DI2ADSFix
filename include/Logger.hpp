@@ -7,7 +7,7 @@
 #include <mutex>
 #include <string_view>
 
-namespace AimScale {
+namespace ADSFix {
 enum class LogLevel { Debug, Info, Warning, Error };
 
 class Logger final {
@@ -30,4 +30,4 @@ private:
 
   static const char *GetLevelName(LogLevel level);
 };
-} // namespace AimScale
+} // namespace ADSFix

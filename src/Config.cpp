@@ -8,7 +8,7 @@
 #include <optional>
 #include <system_error>
 
-namespace AimScale {
+namespace ADSFix {
 namespace {
 bool ReadBool(const std::filesystem::path &path, const wchar_t *section,
               const wchar_t *key, bool fallback) {
@@ -93,4 +93,4 @@ void Config::SetMenuMultiplier(float value) {
                                   path.c_str()))
     Logger::Warning("Could not save the menu ADS multiplier to the mod INI.");
 }
-} // namespace AimScale
+} // namespace ADSFix

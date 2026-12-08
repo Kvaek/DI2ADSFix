@@ -4,7 +4,9 @@ namespace SDK {
 class ADIPlayerCharacter;
 }
 
-namespace AimScale::AdsCamera {
-void Update(SDK::ADIPlayerCharacter &player, float targetFov, float weight);
+namespace ADSFix::AdsCamera {
+void Update(SDK::ADIPlayerCharacter &player, float targetFov, float weight,
+            bool smooth);
+void FinishZoom();
 void Restore();
-} // namespace AimScale::AdsCamera
+} // namespace ADSFix::AdsCamera

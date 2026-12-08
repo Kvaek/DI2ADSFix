@@ -5,7 +5,7 @@ class UObject;
 class UFunction;
 } // namespace SDK
 
-namespace AimScale {
+namespace ADSFix {
 struct Config;
 
 namespace Menu {
@@ -16,4 +16,4 @@ bool HandleEvent(SDK::UObject *object, SDK::UFunction *function, void *params,
 void AfterEvent(SDK::UObject *object, SDK::UFunction *function,
                 const void *params);
 } // namespace Menu
-} // namespace AimScale
+} // namespace ADSFix

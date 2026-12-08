@@ -4,7 +4,7 @@
 #include <optional>
 #include <span>
 
-namespace AimScale {
+namespace ADSFix {
 
 struct EngineOffsets {
   std::size_t processEvent;
@@ -12,8 +12,8 @@ struct EngineOffsets {
   std::size_t objectArray;
 };
 
-std::optional<EngineOffsets> LocateEngineOffsets(
-    std::span<const unsigned char> code, std::size_t codeRva,
-    std::size_t imageSize);
+std::optional<EngineOffsets>
+LocateEngineOffsets(std::span<const unsigned char> code, std::size_t codeRva,
+                    std::size_t imageSize);
 
-} // namespace AimScale
+} // namespace ADSFix

@@ -9,16 +9,17 @@
 #include <MinHook.h>
 
 #include <atomic>
-#include <format>
 #include <cstring>
+#include <format>
 
-namespace AimScale {
+namespace ADSFix {
 namespace {
 using ProcessEvent = void (*)(SDK::UObject *, SDK::UFunction *, void *);
 ProcessEvent original = nullptr;
 void *processEventEntry = nullptr;
 Config settings;
 std::atomic<DWORD> gameThread{0};
+std::atomic_flag receivedProcessEvent;
 SDK::UFunction *drawHUD = nullptr;
 SDK::UFunction *updateCamera = nullptr;
 SDK::UFunction *endPlay = nullptr;
@@ -38,17 +39,15 @@ bool Dispatch(SDK::UObject *object, SDK::UFunction *function, void *params) {
     return false;
 
   if (!knownThread || !ready) {
-    // Refuse engine calls until a real invocation confirms the SDK's object
-    // table and the virtual slot used by its generated ProcessEvent wrappers.
     if (!object->VTable ||
-        static_cast<void **>(object->VTable)[SDK::Offsets::ProcessEventIdx] != processEventEntry)
+        static_cast<void **>(object->VTable)[SDK::Offsets::ProcessEventIdx] !=
+            processEventEntry)
       return false;
     auto *objects = SDK::UObject::GObjects.GetTypedPtr();
-    if (!objects->Objects || object->Index < 0 || object->Index >= objects->Num() ||
+    if (!objects->Objects || object->Index < 0 ||
+        object->Index >= objects->Num() ||
         objects->GetByIndex(object->Index) != object)
       return false;
-    // These engine callbacks execute as part of gameplay on the game thread.
-    // Match their declaring class too before doing any object searches.
     const auto name = function->Name.ToString();
     const char *ownerName = nullptr;
     if (name == "ReceiveDrawHUD")
@@ -75,9 +74,13 @@ bool Dispatch(SDK::UObject *object, SDK::UFunction *function, void *params) {
     selectedHandler = Resolve("RangedWeaponModulesComponent",
                               "GetSelectedAimDownSightsHandler");
     Menu::ResolveFunctions();
-    ready = stateChanged && selectedHandler && drawHUD && endPlay && ResolveMouseTurnScale();
-    if (!ready)
+    ready = stateChanged && selectedHandler && drawHUD && endPlay &&
+            ResolveMouseTurnScale();
+    if (!ready) {
+      if (!knownThread)
+        Logger::Debug("Reached the game thread. Waiting for ADS reflection.");
       return false;
+    }
     Logger::Info("Resolved ADS and lifecycle functions on the game thread.");
   }
 
@@ -111,6 +114,9 @@ void Detour(SDK::UObject *object, SDK::UFunction *function, void *params) {
   if (!updating) {
     try {
       const ResetUpdating reset;
+      if (!receivedProcessEvent.test(std::memory_order_relaxed) &&
+          !receivedProcessEvent.test_and_set(std::memory_order_relaxed))
+        Logger::Debug("Received first ProcessEvent call.");
       refreshMenu = Dispatch(object, function, params);
     } catch (const std::exception &error) {
       OutputDebugStringA(error.what());
@@ -149,7 +155,8 @@ bool InstallHooks(Config config) {
     Logger::Error("Could not read the game's executable headers.");
     return false;
   }
-  const auto *pe = reinterpret_cast<const IMAGE_NT_HEADERS64 *>(image + dos->e_lfanew);
+  const auto *pe =
+      reinterpret_cast<const IMAGE_NT_HEADERS64 *>(image + dos->e_lfanew);
   if (pe->Signature != IMAGE_NT_SIGNATURE ||
       pe->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC) {
     Logger::Error("Could not read the game's x64 executable headers.");
@@ -167,11 +174,13 @@ bool InstallHooks(Config config) {
         code.Misc.VirtualSize > imageSize - code.VirtualAddress)
       continue;
     offsets = LocateEngineOffsets(
-        {image + code.VirtualAddress, code.Misc.VirtualSize}, code.VirtualAddress, imageSize);
+        {image + code.VirtualAddress, code.Misc.VirtualSize},
+        code.VirtualAddress, imageSize);
     break;
   }
   if (!offsets) {
-    Logger::Error("This game build did not match unique engine signatures. DI2AimScale is disabled.");
+    Logger::Error("This game build did not match unique engine signatures. "
+                  "DI2ADSFix is disabled.");
     return false;
   }
 
@@ -183,15 +192,20 @@ bool InstallHooks(Config config) {
       !(memory.Protect & (PAGE_READWRITE | PAGE_WRITECOPY)) ||
       (memory.Protect & PAGE_GUARD) ||
       sizeof(SDK::TUObjectArray) > imageSize - offsets->objectArray) {
-    Logger::Error("The signature did not resolve to a writable game object table.");
+    Logger::Error(
+        "The signature did not resolve to a writable game object table.");
     return false;
   }
 
   processEventEntry = target;
   SDK::FName::InitManually(image + offsets->appendName);
   SDK::UObject::GObjects.InitManually(objectArray);
-  Logger::Info(std::format("Resolved engine RVAs: ProcessEvent 0x{:X}, names 0x{:X}, objects 0x{:X}.",
-                           offsets->processEvent, offsets->appendName, offsets->objectArray));
+  Logger::Info(std::format("Resolved engine RVAs: ProcessEvent 0x{:X}, names "
+                           "0x{:X}, objects 0x{:X}.",
+                           offsets->processEvent, offsets->appendName,
+                           offsets->objectArray));
+  constexpr DWORD startupHookGraceMs = 2000;
+  Sleep(startupHookGraceMs);
   const auto init = MH_Initialize();
   if (init != MH_ERROR_ALREADY_INITIALIZED &&
       !HookResult(init, "MH_Initialize"))
@@ -208,4 +222,4 @@ bool InstallHooks(Config config) {
   Logger::Info("ProcessEvent hook installed. Waiting for gameplay.");
   return true;
 }
-} // namespace AimScale
+} // namespace ADSFix
