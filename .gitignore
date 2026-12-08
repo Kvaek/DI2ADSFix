@@ -1,0 +1,55 @@
+# CMake build trees and machine-specific presets
+/build/
+/out/
+/cmake-build-*/
+/CMakeUserPresets.json
+
+# In-source CMake and Ninja builds
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+build.ninja
+build-*.ninja
+.ninja_deps
+.ninja_log
+# Compiler, linker, and mod outputs
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.exp
+*.asi
+# Local Visual Studio state
+.vs/
+*.vcxproj.user
+# Prerequisites
+*.d
+# Compiled Object files
+*.slo
+*.lo
+# Precompiled Headers
+*.gch
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+# Fortran module files
+*.mod
+*.smod
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+# Executables
+*.exe
+*.out
+*.app
+build/
+out/
+
+/_SDK/
+*.log
