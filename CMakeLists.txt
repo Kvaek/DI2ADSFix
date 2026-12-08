@@ -50,7 +50,7 @@ FetchContent_MakeAvailable(minhook)
 
 add_library(DI2ADSFix SHARED
 	src/ADSSensitivity.cpp
-	src/AdsCamera.cpp
+	src/ADSCamera.cpp
 	src/Config.cpp
 	src/ConfigReload.cpp
 	src/Hooks.cpp

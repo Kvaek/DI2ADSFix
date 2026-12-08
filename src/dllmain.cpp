@@ -24,7 +24,6 @@ DWORD WINAPI Initialize(void *argument) {
       return 0;
     }
 
-    // Keep the detour and its trampoline reachable until process exit.
     HMODULE pinned = nullptr;
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN |
                                 GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,

@@ -1,4 +1,4 @@
-#include "AdsCamera.hpp"
+#include "ADSCamera.hpp"
 #include "Logger.hpp"
 #include "Unreal.hpp"
 
@@ -13,7 +13,7 @@
 #include <format>
 #include <optional>
 
-namespace ADSFix::AdsCamera {
+namespace ADSFix::ADSCamera {
 namespace {
 using Clock = std::chrono::steady_clock;
 using Camera = SDK::APlayerCameraManager;
@@ -58,8 +58,6 @@ void Apply(Camera &camera, const View *published) {
     return;
 
   const auto now = Clock::now();
-  // Let a short blend finish if the weapon reverses before its learned ramp
-  // has completed. Ordinary weapon ramps already move slower than this.
   constexpr std::chrono::duration<float> catchUp =
       std::chrono::milliseconds(60);
   const float step =
@@ -97,7 +95,6 @@ View *Publish(Camera *camera, const View &view) {
 }
 
 bool IsCacheSetter(const unsigned char *code) {
-  // The setter adjusts this to the cache POV and tail-calls its assignment.
   constexpr unsigned char prefix[]{0x48, 0x81, 0xc1, 0x30, 0x24, 0, 0, 0xe9};
   constexpr unsigned char padding[]{0xcc, 0xcc, 0xcc, 0xcc};
   static_assert(offsetof(Camera, CameraCachePrivate) +
@@ -182,4 +179,4 @@ void Update(SDK::ADIPlayerCharacter &player, float targetFov, float weight,
   zoom->desiredWeight = weight;
   zoom->smooth = smooth;
 }
-} // namespace ADSFix::AdsCamera
+} // namespace ADSFix::ADSCamera

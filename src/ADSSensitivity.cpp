@@ -1,5 +1,5 @@
 #include "ADSSensitivity.hpp"
-#include "AdsCamera.hpp"
+#include "ADSCamera.hpp"
 #include "Config.hpp"
 #include "Logger.hpp"
 #include "Unreal.hpp"
@@ -107,9 +107,9 @@ void Restore(bool finishCamera = false) {
   const float original = active->original;
   const bool ownsScale = player && MouseTurnScale(*player) == active->applied;
   if (finishCamera)
-    AdsCamera::FinishZoom();
+    ADSCamera::FinishZoom();
   else
-    AdsCamera::Restore();
+    ADSCamera::Restore();
   active.reset();
   if (ownsScale) {
     MouseTurnScale(*player) = original;
@@ -304,7 +304,7 @@ void UpdateADS(const ADSParameters *event,
   const float eased = progress * progress * (3.0f - 2.0f * progress);
   active->fovWeight = std::lerp(active->rampStartFovWeight,
                                 active->zoomingOut ? 0.0f : 1.0f, eased);
-  AdsCamera::Update(*player, settings.adsFov, active->fovWeight,
+  ADSCamera::Update(*player, settings.adsFov, active->fovWeight,
                     settings.smoothADS);
   const float scaled = std::lerp(active->rampStartScale, target, eased);
   if (scaled != current)
