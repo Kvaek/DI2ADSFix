@@ -40,12 +40,19 @@ endforeach()
 
 message(STATUS "Dumper-7 SDK: ${SDK_ROOT}")
 include(FetchContent)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+
+# Build MinHook as a static library.
 set(BUILD_SHARED_LIBS OFF)
-FetchContent_Declare(minhook
+
+FetchContent_Declare(
+	minhook
 	GIT_REPOSITORY https://github.com/TsudaKageyu/minhook.git
 	GIT_TAG v1.3.4
 	GIT_SHALLOW TRUE
 )
+
 FetchContent_MakeAvailable(minhook)
 
 add_library(DI2ADSFix SHARED

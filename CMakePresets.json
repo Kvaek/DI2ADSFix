@@ -2,17 +2,25 @@
 	"version": 3,
 	"configurePresets": [
 		{
-			"name"          : "x64-release",
-			"displayName"   : "x64 Release",
-			"generator"     : "Ninja",
-			"binaryDir"     : "${sourceDir}/build/x64-release",
-			"cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_CXX_COMPILER": "cl.exe" } },
+			"name"       : "x64-release"                   ,
+			"displayName": "x64 Release"                   ,
+			"generator"  : "Ninja"                         ,
+			"binaryDir"  : "${sourceDir}/build/x64-release",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE"             : "Release",
+				"CMAKE_C_COMPILER"             : "cl.exe" ,
+				"CMAKE_CXX_COMPILER"           : "cl.exe" ,
+				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"        } },
 		{
-			"name"          : "x64-debug",
-			"displayName"   : "x64 Debug",
-			"generator"     : "Ninja",
-			"binaryDir"     : "${sourceDir}/build/x64-debug",
-			"cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "CMAKE_CXX_COMPILER": "cl.exe" } } ],
+			"name"       : "x64-debug"                   ,
+			"displayName": "x64 Debug"                   ,
+			"generator"  : "Ninja"                       ,
+			"binaryDir"  : "${sourceDir}/build/x64-debug",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE"             : "Release",
+				"CMAKE_C_COMPILER"             : "cl.exe" ,
+				"CMAKE_CXX_COMPILER"           : "cl.exe" ,
+				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"        } } ],
 	"buildPresets"    : [
 		{ "name": "release", "configurePreset": "x64-release" },
 		{ "name": "debug"  , "configurePreset": "x64-debug"   }   ] }
